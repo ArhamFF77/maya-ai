@@ -1,0 +1,108 @@
+<resources>
+    <string name="app_name">Maya AI</string>
+    <string name="brand_maya">MAYA AI</string>
+    <string name="brand_subtitle">VOICE COMPANION</string>
+
+    <!-- Status indicators (never conversational text) -->
+    <string name="status_ready">Tap to speak</string>
+    <string name="status_listening">Listening…</string>
+    <string name="status_processing">Thinking…</string>
+    <string name="status_speaking">Speaking…</string>
+    <string name="status_muted">Mic muted</string>
+    <string name="status_confirm">Confirm action</string>
+    <string name="status_offline">Offline</string>
+    <string name="status_online">Connected</string>
+    <string name="status_camera_active">Vision on</string>
+    <string name="status_memory_paused">Memory paused</string>
+    <string name="status_voice_only_badge">Voice Only</string>
+
+    <!-- Emotions -->
+    <string name="emotion_neutral">Calm</string>
+    <string name="emotion_happiness">Happy</string>
+    <string name="emotion_sadness">Gentle</string>
+    <string name="emotion_anger">Soothing</string>
+    <string name="emotion_excitement">Excited</string>
+    <string name="emotion_loneliness">Warm</string>
+    <string name="emotion_stress">Relaxed</string>
+    <string name="emotion_confusion">Curious</string>
+    <string name="emotion_fear">Reassuring</string>
+
+    <!-- Expressions -->
+    <string name="avatar_cd">Maya anime AI companion avatar</string>
+    <string name="action_start_mic">Start voice conversation</string>
+    <string name="action_interrupt">Interrupt and listen</string>
+    <string name="action_mute">Mute microphone</string>
+    <string name="action_unmute">Unmute microphone</string>
+    <string name="action_stop_live">Stop live voice mode</string>
+    <string name="action_settings">Open settings</string>
+    <string name="action_confirm_yes">Confirm</string>
+    <string name="action_confirm_no">Cancel</string>
+    <string name="action_close">Close</string>
+
+    <!-- Pending confirmations -->
+    <string name="confirm_clear_memory">Clear saved memory?</string>
+    <string name="confirm_open_youtube">Open YouTube?</string>
+    <string name="confirm_web_search">Open web search?</string>
+
+    <!-- Errors & permission prompts -->
+    <string name="error_mic_permission">Microphone access needed</string>
+    <string name="error_mic_grant">Allow Mic</string>
+    <string name="error_speech_unavailable">Speech service unavailable</string>
+    <string name="error_network">Network unavailable</string>
+    <string name="error_timeout">Connection timed out</string>
+    <string name="error_ai_generic">AI connection error</string>
+    <string name="error_camera_permission">Camera permission denied</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Voice &amp; Privacy</string>
+    <string name="settings_section_voice">Voice Engine</string>
+    <string name="settings_voice_style">Voice Style</string>
+    <string name="settings_style_cute">Cute</string>
+    <string name="settings_style_calm">Calm</string>
+    <string name="settings_style_energetic">Energetic</string>
+    <string name="settings_voice_speed">Speech Speed</string>
+    <string name="settings_voice_pitch">Voice Pitch</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_lang_auto">Auto</string>
+    <string name="settings_lang_en">EN</string>
+    <string name="settings_lang_ur">UR</string>
+    <string name="settings_lang_hi">HI</string>
+    <string name="settings_lang_ja">JA</string>
+    <string name="settings_live_auto">Continuous Live Mode</string>
+    <string name="settings_live_auto_desc">Listen again automatically after speaking</string>
+    <string name="settings_lip_sync">Lip-Sync Glow</string>
+    <string name="settings_lip_sync_desc">Animate avatar aura to voice output</string>
+
+    <string name="settings_section_tts">Optional ElevenLabs TTS</string>
+    <string name="settings_tts_status_android">Active: Built-in Anime TTS</string>
+    <string name="settings_tts_status_eleven">Active: ElevenLabs Streaming</string>
+    <string name="settings_eleven_key_label">ElevenLabs API Key</string>
+    <string name="settings_eleven_key_hint">Stored encrypted on device</string>
+    <string name="settings_eleven_voice_label">Voice ID (optional)</string>
+    <string name="settings_save_key">Save Key</string>
+    <string name="settings_clear_key">Remove Key</string>
+    <string name="settings_test_voice">Test Voice</string>
+    <string name="settings_key_saved">Encrypted key saved</string>
+
+    <string name="settings_section_privacy">Privacy &amp; Memory</string>
+    <string name="settings_memory_enabled">Voice Memory</string>
+    <string name="settings_memory_desc">Keep local preferences only. No raw audio stored.</string>
+    <string name="settings_memory_count">%1$d saved preferences</string>
+    <string name="settings_clear_memory">Clear Memory</string>
+    <string name="settings_memory_cleared">Memory cleared</string>
+    <string name="settings_camera_emotion">Camera Emotion Sensing</string>
+    <string name="settings_camera_emotion_desc">Off by default. Analyzes one low-res frame when speaking.</string>
+
+    <string name="settings_section_commands">Voice Commands</string>
+    <string name="cmd_youtube">Open YouTube</string>
+    <string name="cmd_time">Tell time</string>
+    <string name="cmd_search">Search web</string>
+    <string name="cmd_remember">Remember / Forget</string>
+    <string name="cmd_voice">Change voice / speed</string>
+    <string name="cmd_stop">Stop listening</string>
+
+    <string name="developer_credit">Developed by ARHAM</string>
+    <string name="privacy_notice_short">No chat text • No background listening</string>
+    <string name="dialog_clear_title">Clear all local memory?</string>
+    <string name="dialog_clear_body">This removes saved voice preferences and context from this device.</string>
+</resources>

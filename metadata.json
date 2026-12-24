@@ -1,0 +1,6 @@
+{
+  "name": "Maya AI",
+  "description": "100% voice-only anime girl AI companion powered by Gemini with emotion intelligence, multilingual speech (Urdu, Roman Urdu, Hindi, English), live voice mode, and privacy-first local memory. Developed by ARHAM.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
