@@ -294,6 +294,22 @@ fun MayaVoiceScreen(
                             if (uiState.errorMessageRes == R.string.error_mic_permission) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 MicGrantButton(onClick = onRequestMicPermission)
+                            } else if (uiState.errorMessageRes == R.string.error_app_check) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Button(
+                                    onClick = onOpenSettings,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = NeonAmber,
+                                        contentColor = NavyVoid
+                                    ),
+                                    shape = CircleShape,
+                                    modifier = Modifier.testTag("open_setup_button")
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.error_open_setup),
+                                        style = MaterialTheme.typography.labelLarge
+                                    )
+                                }
                             }
 
                             Spacer(modifier = Modifier.height(10.dp))

@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,6 +20,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Memory
@@ -58,12 +64,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
+import com.example.ai.getAppCheckDebugToken
 import com.example.data.model.LanguageMode
 import com.example.data.model.MayaUiState
 import com.example.data.model.VoiceStyle
@@ -98,12 +107,14 @@ fun MayaSettingsSheet(
     onTestVoice: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val context = LocalContext.current
     var showClearDialog by remember { mutableStateOf(false) }
     var apiKeyDraft by remember { mutableStateOf("") }
     var voiceIdDraft by remember(uiState.settings.elevenLabsVoiceId) {
         mutableStateOf(uiState.settings.elevenLabsVoiceId)
     }
     var revealKey by remember { mutableStateOf(false) }
+    val debugAppCheckToken = remember(context) { getAppCheckDebugToken(context) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -336,6 +347,40 @@ fun MayaSettingsSheet(
                     checked = uiState.settings.cameraEmotionEnabled,
                     onCheckedChange = onToggleCameraEmotion
                 )
+            }
+
+            if (BuildConfig.DEBUG && !debugAppCheckToken.isNullOrBlank()) {
+                val copiedMessage = stringResource(R.string.settings_token_copied)
+                SettingsSectionCard(
+                    title = stringResource(R.string.settings_section_debug),
+                    icon = Icons.Filled.BugReport
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_debug_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                            clipboard?.setPrimaryClip(
+                                ClipData.newPlainText("AppCheckDebugToken", debugAppCheckToken)
+                            )
+                            Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
+                        },
+                        border = BorderStroke(1.dp, NeonCyan.copy(alpha = 0.7f)),
+                        modifier = Modifier.fillMaxWidth().testTag("copy_appcheck_token_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.ContentCopy,
+                            contentDescription = null,
+                            tint = NeonCyan,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.size(8.dp))
+                        Text(stringResource(R.string.settings_copy_token), color = NeonCyan)
+                    }
+                }
             }
 
             // Compact visual legend of spoken voice commands

@@ -51,10 +51,15 @@
     <string name="error_network">Network unavailable</string>
     <string name="error_timeout">Connection timed out</string>
     <string name="error_app_check">App Check blocked (403)</string>
+    <string name="error_open_setup">Open Setup</string>
     <string name="error_quota">Rate limit — try again</string>
     <string name="error_model">AI model unavailable</string>
     <string name="error_ai_generic">AI connection error</string>
     <string name="error_camera_permission">Camera permission denied</string>
+    <string name="settings_section_debug">Firebase App Check (Debug)</string>
+    <string name="settings_debug_hint">On standalone debug APKs, copy this token and add it in Firebase Console → App Check → Manage debug tokens.</string>
+    <string name="settings_copy_token">Copy Debug Token</string>
+    <string name="settings_token_copied">Debug token copied</string>
 
     <!-- Settings -->
     <string name="settings_title">Voice &amp; Privacy</string>
