@@ -281,18 +281,5 @@ fun MayaAvatar(
                 }
             }
         }
-
-        // Subtle privacy indicator dot when optional camera emotion sensing is ON
-        if (cameraActive) {
-            Surface(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(18.dp)
-                    .size(14.dp),
-                shape = CircleShape,
-                color = NeonCyan,
-                shadowElevation = 6.dp
-            ) {}
-        }
     }
 }

@@ -28,6 +28,10 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
+import java.io.IOException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -49,6 +53,15 @@ private val TRANSIENT_SERVER_ERROR_PHRASES = listOf(
     "too many requests",
     "deadline exceeded",
 )
+
+enum class AiErrorKind {
+    APP_CHECK_403,
+    QUOTA_429,
+    MODEL_ERROR,
+    NETWORK,
+    TIMEOUT,
+    GENERIC
+}
 
 class MayaBrain {
     private val responseSchema = Schema.obj(
@@ -217,7 +230,7 @@ class MayaBrain {
         facialSnapshot: Bitmap?
     ): MayaAiResponse {
         val currentTime = SimpleDateFormat("hh:mm a, EEEE, MMM d", Locale.getDefault()).format(Date())
-        val promptBuilder = StringBuilder().apply {
+        val basePrompt = StringBuilder().apply {
             appendLine("Current local time: $currentTime")
             appendLine("Preferred language setting: ${preferredLanguage.wireName} (auto means match user's language)")
             appendLine("Current voice style: ${voiceStyle.wireName}")
@@ -236,28 +249,23 @@ class MayaBrain {
                     appendLine("Maya: ${turn.mayaReply}")
                 }
             }
-            if (facialSnapshot != null) {
-                appendLine("An optional front-camera frame of the user at this moment is attached; use it gently as an extra emotion cue without mentioning pixels or being creepy.")
-            }
             appendLine("Latest user spoken input: $userUtterance")
-        }
+        }.toString()
 
-        val inputContent = content {
-            if (facialSnapshot != null) {
-                image(facialSnapshot)
+        val rawJson = try {
+            val inputContent = buildContent(basePrompt, facialSnapshot)
+            executeStream(inputContent)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // If an optional camera frame caused a non-403 request error, retry text-only immediately.
+            val kind = classifyError(e)
+            if (facialSnapshot != null && kind != AiErrorKind.APP_CHECK_403 && kind != AiErrorKind.NETWORK) {
+                Log.w(TAG, "Multimodal frame request failed ($kind); retrying without camera image.", e)
+                executeStream(buildContent(basePrompt, null))
+            } else {
+                throw e
             }
-            text(promptBuilder.toString())
-        }
-
-        val rawJson = runWithFallback { model ->
-            val buffer = StringBuilder()
-            model.generateContentStream(inputContent).collect { chunk ->
-                val delta = chunk.text
-                if (!delta.isNullOrEmpty()) {
-                    buffer.append(delta)
-                }
-            }
-            buffer.toString()
         }
 
         if (rawJson.isBlank()) {
@@ -274,5 +282,65 @@ class MayaBrain {
             commandArg = json.optString("commandArg", "").trim(),
             needsConfirmation = json.optBoolean("needsConfirmation", false)
         )
+    }
+
+    private fun buildContent(promptText: String, facialSnapshot: Bitmap?): Content = content {
+        if (facialSnapshot != null) {
+            image(facialSnapshot)
+            text(
+                "An optional front-camera frame of the user at this moment is attached; " +
+                    "use it gently as an extra emotion cue without mentioning pixels or being creepy.\n$promptText"
+            )
+        } else {
+            text(promptText)
+        }
+    }
+
+    private suspend fun executeStream(inputContent: Content): String =
+        runWithFallback { model ->
+            val buffer = StringBuilder()
+            model.generateContentStream(inputContent).collect { chunk ->
+                val delta = chunk.text
+                if (!delta.isNullOrEmpty()) {
+                    buffer.append(delta)
+                }
+            }
+            buffer.toString()
+        }
+
+    companion object {
+        fun classifyError(error: Throwable): AiErrorKind {
+            if (error is TimeoutCancellationException || error is RequestTimeoutException || error is SocketTimeoutException) {
+                return AiErrorKind.TIMEOUT
+            }
+            if (error is UnknownHostException || error is ConnectException || error is IOException) {
+                return AiErrorKind.NETWORK
+            }
+            if (error is QuotaExceededException) {
+                return AiErrorKind.QUOTA_429
+            }
+
+            val message = buildString {
+                append(error.message.orEmpty())
+                error.cause?.message?.let { append(' ').append(it) }
+            }.lowercase()
+
+            return when {
+                "app check" in message ||
+                    "appcheck" in message ||
+                    "attestation" in message ||
+                    "403" in message ||
+                    "permission_denied" in message ||
+                    "placeholder" in message -> AiErrorKind.APP_CHECK_403
+                "429" in message || "quota" in message || "rate limit" in message || "resource_exhausted" in message ->
+                    AiErrorKind.QUOTA_429
+                "404" in message || "400" in message || "not found" in message || "invalid argument" in message ->
+                    AiErrorKind.MODEL_ERROR
+                "unable to resolve" in message || "network" in message || "no address" in message || "failed to connect" in message ->
+                    AiErrorKind.NETWORK
+                "deadline" in message || "timeout" in message -> AiErrorKind.TIMEOUT
+                else -> AiErrorKind.GENERIC
+            }
+        }
     }
 }

@@ -14,6 +14,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.viewModelScope
 import com.example.R
+import com.example.ai.AiErrorKind
 import com.example.ai.MayaBrain
 import com.example.data.memory.MayaMemoryDatabase
 import com.example.data.memory.MemoryRepository
@@ -542,7 +543,7 @@ class MayaViewModel(application: Application) : AndroidViewModel(application) {
                 )
             }
             speakSystemLine(
-                buildErrorSpeech(state.activeLanguageCode, isTimeout = false),
+                buildErrorSpeech(state.activeLanguageCode, AiErrorKind.NETWORK),
                 state.activeLanguageCode,
                 MayaEmotion.SADNESS
             )
@@ -597,24 +598,36 @@ class MayaViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update {
                     it.copy(
                         voiceState = VoiceState.ERROR,
+                        activeEmotion = MayaEmotion.SADNESS,
                         activeExpression = MayaExpression.SAD,
                         errorMessageRes = R.string.error_timeout
                     )
                 }
-                speakSystemLine(buildErrorSpeech(lang, isTimeout = true), lang, MayaEmotion.SADNESS)
+                speakSystemLine(buildErrorSpeech(lang, AiErrorKind.TIMEOUT), lang, MayaEmotion.SADNESS)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Gemini AI call failed", e)
+                val kind = MayaBrain.classifyError(e)
+                Log.e(TAG, "Gemini AI call failed (kind=$kind)", e)
                 val lang = _uiState.value.activeLanguageCode
+                val errorRes = when (kind) {
+                    AiErrorKind.APP_CHECK_403 -> R.string.error_app_check
+                    AiErrorKind.QUOTA_429 -> R.string.error_quota
+                    AiErrorKind.MODEL_ERROR -> R.string.error_model
+                    AiErrorKind.NETWORK -> R.string.error_network
+                    AiErrorKind.TIMEOUT -> R.string.error_timeout
+                    AiErrorKind.GENERIC -> R.string.error_ai_generic
+                }
                 _uiState.update {
                     it.copy(
                         voiceState = VoiceState.ERROR,
+                        isLiveModeActive = if (kind == AiErrorKind.APP_CHECK_403) false else it.isLiveModeActive,
+                        activeEmotion = MayaEmotion.SADNESS,
                         activeExpression = MayaExpression.SAD,
-                        errorMessageRes = R.string.error_ai_generic
+                        errorMessageRes = errorRes
                     )
                 }
-                speakSystemLine(buildErrorSpeech(lang, isTimeout = false), lang, MayaEmotion.SADNESS)
+                speakSystemLine(buildErrorSpeech(lang, kind), lang, MayaEmotion.SADNESS)
             }
         }
     }
@@ -872,11 +885,36 @@ class MayaViewModel(application: Application) : AndroidViewModel(application) {
         LanguageMode.ENGLISH, LanguageMode.AUTO -> "Hi! I'm Maya. I'm listening—how are you feeling today?"
     }
 
-    private fun buildErrorSpeech(languageCode: String, isTimeout: Boolean): String = when (languageCode.lowercase()) {
-        "ur" -> if (isTimeout) "جواب آنے میں تھوڑا وقت لگ گیا۔ پلیز دوبارہ بولیں!" else "معاف کیجیے، کنکشن میں تھوڑا مسئلہ آ گیا۔ پلیز پھر سے بولیں!"
-        "hi" -> if (isTimeout) "जवाब आने में थोड़ा समय लग गया। प्लीज़ दोबारा बोलिए!" else "माफ़ कीजिए, कनेक्शन में थोड़ी दिक्कत आ गई। प्लीज़ फिर से बोलिए!"
-        "ja" -> if (isTimeout) "少し時間がかかりすぎました。もう一度お願いします。" else "ごめんなさい、接続エラーが起きました。もう一度話しかけてください。"
-        else -> if (isTimeout) "That took a bit too long. Please say that again!" else "Oops, I had a quick connection hiccup. Please try again!"
+    private fun buildErrorSpeech(languageCode: String, kind: AiErrorKind): String = when (kind) {
+        AiErrorKind.APP_CHECK_403 -> when (languageCode.lowercase()) {
+            "ur" -> "سیکیورٹی ویریفکیشن بلاک ہے۔ فائر بیس ایپ چیک ٹوکن رجسٹر کریں۔"
+            "hi" -> "सिक्योरिटी वेरिफिकेशन ब्लॉक है। फ़ायरबेस ऐप चेक टोकन रजिस्टर करें।"
+            "ja" -> "セキュリティ認証がブロックされています。App Checkの設定を確認してください。"
+            else -> "Security verification was blocked by Firebase App Check on this build."
+        }
+        AiErrorKind.QUOTA_429 -> when (languageCode.lowercase()) {
+            "ur" -> "ابھی بہت درخواستیں آ رہی ہیں، ایک لمحے بعد دوبارہ بولیں۔"
+            "hi" -> "अभी बहुत रिक्वेस्ट आ रही हैं, थोड़ा रुककर फिर बोलिए।"
+            else -> "I'm a little busy right now. Please try again in a moment!"
+        }
+        AiErrorKind.TIMEOUT -> when (languageCode.lowercase()) {
+            "ur" -> "جواب آنے میں تھوڑا وقت لگ گیا۔ پلیز دوبارہ بولیں!"
+            "hi" -> "जवाब आने में थोड़ा समय लग गया। प्लीज़ दोबारा बोलिए!"
+            "ja" -> "少し時間がかかりすぎました。もう一度お願いします。"
+            else -> "That took a bit too long. Please say that again!"
+        }
+        AiErrorKind.NETWORK -> when (languageCode.lowercase()) {
+            "ur" -> "انٹرنیٹ کنکشن نہیں مل رہا۔ پلیز اپنا نیٹ چیک کریں۔"
+            "hi" -> "इंटरनेट कनेक्शन नहीं मिल रहा। प्लीज़ अपना नेट चेक करें।"
+            else -> "I can't reach the internet right now. Please check your connection!"
+        }
+        AiErrorKind.MODEL_ERROR,
+        AiErrorKind.GENERIC -> when (languageCode.lowercase()) {
+            "ur" -> "معاف کیجیے، کنکشن میں تھوڑا مسئلہ آ گیا۔ پلیز پھر سے بولیں!"
+            "hi" -> "माफ़ कीजिए, कनेक्शन में थोड़ी दिक्कत आ गई। प्लीज़ फिर से बोलिए!"
+            "ja" -> "ごめんなさい、接続エラーが起きました。もう一度話しかけてください。"
+            else -> "Oops, I had a quick connection hiccup. Please try again!"
+        }
     }
 
     private fun showTransientNotice(resId: Int) {

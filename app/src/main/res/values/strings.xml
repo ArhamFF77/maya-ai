@@ -50,6 +50,9 @@
     <string name="error_speech_unavailable">Speech service unavailable</string>
     <string name="error_network">Network unavailable</string>
     <string name="error_timeout">Connection timed out</string>
+    <string name="error_app_check">App Check blocked (403)</string>
+    <string name="error_quota">Rate limit — try again</string>
+    <string name="error_model">AI model unavailable</string>
     <string name="error_ai_generic">AI connection error</string>
     <string name="error_camera_permission">Camera permission denied</string>
 

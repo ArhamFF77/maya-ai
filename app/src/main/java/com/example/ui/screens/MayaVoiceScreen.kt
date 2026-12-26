@@ -334,10 +334,13 @@ private fun MayaTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 8.dp, bottom = 6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Box(
                 modifier = Modifier
                     .size(34.dp)
@@ -354,24 +357,27 @@ private fun MayaTopBar(
                     modifier = Modifier.size(20.dp)
                 )
             }
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(8.dp))
             Column {
                 Text(
                     text = stringResource(R.string.brand_maya),
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    maxLines = 1
                 )
                 Text(
                     text = stringResource(R.string.brand_subtitle),
                     style = MaterialTheme.typography.labelSmall,
-                    color = NeonCyan
+                    color = NeonCyan,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
         }
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             // Connection status pill
             Surface(
@@ -380,14 +386,14 @@ private fun MayaTopBar(
                 border = BorderStroke(1.dp, if (isOnline) NeonEmerald.copy(alpha = 0.45f) else NeonRose.copy(alpha = 0.5f))
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     if (isOnline) {
                         Box(
                             modifier = Modifier
-                                .size(8.dp)
+                                .size(7.dp)
                                 .background(NeonEmerald, CircleShape)
                         )
                     } else {
@@ -401,7 +407,8 @@ private fun MayaTopBar(
                     Text(
                         text = stringResource(if (isOnline) R.string.status_online else R.string.status_offline),
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (isOnline) NeonEmerald else NeonRose
+                        color = if (isOnline) NeonEmerald else NeonRose,
+                        maxLines = 1
                     )
                 }
             }
